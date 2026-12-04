@@ -98,7 +98,9 @@ function render() {
     el.textContent = `${[...completed].filter(day => day >= +start && day <= +end).length}/${+end - +start + 1}`;
   });
   document.querySelector('#today-button').hidden = !availableDays();
-  if (!storageAvailable) document.querySelector('#save-note').textContent = 'Storage unavailable. Progress lasts this visit.';
+  document.querySelector('#save-note').innerHTML = storageAvailable
+    ? `${icon('check')} Progress saved on this device`
+    : 'Storage unavailable. Progress lasts this visit.';
 }
 function showDialog(content) {
   document.querySelector('#dialog-content').innerHTML = content;
@@ -163,7 +165,7 @@ dialog.addEventListener('click', async event => {
     try { await navigator.clipboard.writeText(lessons[activeDay - 1].prompt); notify('Prompt copied. Make it your own!'); }
     catch { notify('Couldn’t copy automatically. Select the prompt and copy it manually.'); }
   }
-  if (event.target.closest('#complete-button') && activeDay && isUnlocked(activeDay)) {
+  if (event.target.closest('#complete-button') && activeDay) {
     const wasCompleted = completed.has(activeDay);
     wasCompleted ? completed.delete(activeDay) : completed.add(activeDay);
     try { localStorage.setItem(storageKey, JSON.stringify([...completed])); storageAvailable = true; }
